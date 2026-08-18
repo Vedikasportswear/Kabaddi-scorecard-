@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabaddi Tournament Manager</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#64748b;--primary:#172554;--accent:#f59e0b;--line:#e5e7eb;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--primary);color:#fff;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.brand{font-weight:900;font-size:20px}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{background:transparent;color:#fff;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}.nav button:hover{background:#ffffff18}
+main{width:min(1180px,92%);margin:24px auto}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#172554,#334155);color:#fff;padding:42px;border-radius:20px;margin-bottom:22px}.hero h1{font-size:40px;margin:8px 0}.hero p{color:#dbeafe;max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 5px 18px #00000008}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{font-size:13px;color:var(--muted)}.stat b{display:block;font-size:28px;color:var(--ink);margin-top:5px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:700;background:#e5e7eb;color:#111827}.primary{background:var(--accent)}.dark{background:#172033;color:#fff}.danger{background:#fee2e2;color:#991b1b}.greenbtn{background:#dcfce7;color:#166534}
+input,select{width:100%;padding:11px;border:1px solid #d6dbe3;border-radius:9px;background:#fff}label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#f8fafc}
+.badge{display:inline-block;padding:5px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:800}.live{background:#fee2e2;color:#991b1b}
+.teamline{display:flex;align-items:center;gap:10px}.teamlogo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;font-weight:900}
+.matchbox{display:grid;grid-template-columns:1fr 180px 1fr;align-items:center;text-align:center;gap:15px}.score{font-size:38px;font-weight:950}.dots{font-size:24px;letter-spacing:3px;margin:8px 0}.in{color:var(--green)}.out{color:#cbd5e1}
+.eventgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.eventgrid button{min-height:52px}
+.small{font-size:12px;color:var(--muted)}.notice{padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;font-size:13px}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:800px){.grid,.grid3,.formgrid{grid-template-columns:1fr 1fr}.matchbox{grid-template-columns:1fr}.eventgrid{grid-template-columns:1fr 1fr}.nav button{padding:6px}}
+@media(max-width:520px){.grid,.grid3,.formgrid{grid-template-columns:1fr}.hero{padding:28px}.hero h1{font-size:30px}.eventgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">🏆 KABADDI MANAGER</div><div class="nav">
+<button onclick="show('home')">Home</button><button onclick="show('tournament')">Tournament</button><button onclick="show('teams')">Teams</button><button onclick="show('players')">Players</button><button onclick="show('fixture')">Fixture</button><button onclick="show('live')">Live Score</button><button onclick="show('stats')">Stats</button><button onclick="show('admin')">Admin</button>
+</div></header>
+
+<main>
+<section id="home" class="page active">
+<div class="hero"><span class="badge">TOURNAMENT MANAGEMENT SYSTEM</span><h1 id="homeTitle">District Kabaddi Championship 2026</h1><p id="homeInfo">Teams, players, fixture, live scoring and complete tournament statistics — one place.</p><button class="primary" onclick="show('fixture')">📅 Fixture देखें</button> <button class="dark" onclick="show('live')">⚔️ Live Score</button></div>
+<div class="grid">
+<div class="card stat">Teams<b id="sTeams">0</b></div><div class="card stat">Players<b id="sPlayers">0</b></div><div class="card stat">Matches<b id="sMatches">0</b></div><div class="card stat">Completed<b id="sDone">0</b></div>
+</div>
+<div class="card"><div class="row"><h2>📢 Latest</h2><span class="badge">Demo + Local Save</span></div><div id="homeLatest"></div></div>
+</section>
+
+<section id="tournament" class="page"><div class="row"><h1>🏆 Tournament</h1><button class="dark" onclick="show('admin')">⚙️ Manage</button></div><div class="card"><h2 id="tName">District Kabaddi Championship 2026</h2><p id="tMeta" class="small"></p><div class="grid"><div class="stat">Teams<b id="tTeams">0</b></div><div class="stat">Players<b id="tPlayers">0</b></div><div class="stat">Matches<b id="tMatches">0</b></div><div class="stat">Completed<b id="tDone">0</b></div></div></div>
+<div class="card"><h2>📊 Points Table</h2><table><thead><tr><th>Pos</th><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Pts</th></tr></thead><tbody id="pointsBody"></tbody></table></div></section>
+
+<section id="teams" class="page"><div class="row"><h1>👥 Teams</h1><button class="primary" onclick="show('admin');document.getElementById('teamName').focus()">+ Team जोड़ें</button></div><div id="teamCards" class="grid3"></div></section>
+
+<section id="players" class="page"><div class="row"><h1>👤 Players</h1><select id="playerFilter" onchange="renderPlayers()" style="max-width:260px"><option value="">All Teams</option></select></div><div class="card"><table><thead><tr><th>Player</th><th>Team</th><th>Jersey</th><th>Position</th><th>Matches</th><th>Raid</th><th>Tackle</th><th>Total</th></tr></thead><tbody id="playerBody"></tbody></table></div></section>
+
+<section id="fixture" class="page"><div class="row"><h1>📅 Match Fixture</h1><button class="primary" onclick="show('admin');document.getElementById('matchA').focus()">+ Match जोड़ें</button></div><div id="fixtureList"></div></section>
+
+<section id="live" class="page"><div class="row"><h1>⚔️ Live Match</h1><select id="liveSelect" onchange="loadMatch()" style="max-width:300px"></select></div><div id="liveArea"></div></section>
+
+<section id="stats" class="page"><h1>📈 Tournament Statistics</h1><div class="grid3"><div class="card"><span class="stat">Top Raider</span><h2 id="topRaid">—</h2></div><div class="card"><span class="stat">Top Defender</span><h2 id="topDef">—</h2></div><div class="card"><span class="stat">Highest Scorer</span><h2 id="topTotal">—</h2></div></div><div class="card"><h2>Player Leaderboard</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Raid</th><th>Tackle</th><th>Total</th></tr></thead><tbody id="leaderBody"></tbody></table></div></section>
+
+<section id="admin" class="page"><div class="row"><h1>⚙️ Admin Panel</h1><button class="danger" onclick="resetData()">Reset Demo</button></div>
+<div class="card"><h2>1. Tournament Details</h2><div class="formgrid"><div><label>Name</label><input id="admName"></div><div><label>Date</label><input id="admDate"></div><div><label>Venue</label><input id="admVenue"></div></div><br><button class="primary" onclick="saveTournament()">Save Tournament</button></div>
+<div class="card"><h2>2. Team Registration</h2><div class="formgrid"><div><label>Team Name</label><input id="teamName" placeholder="Jalaun Warriors"></div><div><label>District / Club</label><input id="teamDistrict" placeholder="Jalaun"></div><div><label>Captain</label><input id="teamCaptain" placeholder="Captain name"></div></div><br><button class="primary" onclick="addTeam()">Team Register करें</button><div id="adminTeams"></div></div>
+<div class="card"><h2>3. Player Registration</h2><div class="formgrid"><div><label>Team</label><select id="playerTeam"></select></div><div><label>Player Name</label><input id="playerName"></div><div><label>Jersey No.</label><input id="jersey" type="number" value="1"></div><div><label>Position</label><select id="position"><option>Raider</option><option>Defender</option><option>All-rounder</option></select></div></div><br><button class="primary" onclick="addPlayer()">Player जोड़ें</button></div>
+<div class="card"><h2>4. Fixture / Match</h2><div class="formgrid"><div><label>Round</label><select id="round"><option>League</option><option>Pre Quarter Final</option><option>Quarter Final</option><option>Semi Final</option><option>Final</option></select></div><div><label>Team A</label><select id="matchA"></select></div><div><label>Team B</label><select id="matchB"></select></div><div><label>Date</label><input id="matchDate" type="date"></div><div><label>Time</label><input id="matchTime" type="time"></div><div><label>Ground</label><input id="matchGround" placeholder="Ground 1"></div></div><br><button class="primary" onclick="addMatch()">Fixture में Match जोड़ें</button></div>
+<div class="notice">ℹ️ यह version browser के local storage में data save करता है। Production version में secure login/database जोड़ा जाएगा।</div>
+</section>
+</main><footer>Kabaddi Tournament Manager • Working Prototype</footer>
+
+<script>
+const KEY='kabaddi_full_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!db){db={tournament:{name:'District Kabaddi Championship 2026',date:'18–20 September 2026',venue:'Jalaun, Uttar Pradesh'},teams:[],players:[],matches:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function id(p){return p+Math.random().toString(36).slice(2,8)}
+function show(x){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById(x).classList.add('active');renderAll()}
+function teamName(tid){return db.teams.find(t=>t.id===tid)?.name||'Unknown'}
+function renderAll(){
+document.getElementById('homeTitle').textContent=db.tournament.name;document.getElementById('homeInfo').textContent=(db.tournament.date||'')+' • '+(db.tournament.venue||'');
+let done=db.matches.filter(m=>m.status==='Completed').length;
+['sTeams','tTeams'].forEach(x=>document.getElementById(x).textContent=db.teams.length);
+['sPlayers','tPlayers'].forEach(x=>document.getElementById(x).textContent=db.players.length);
+['sMatches','tMatches'].forEach(x=>document.getElementById(x).textContent=db.matches.length);
+['sDone','tDone'].forEach(x=>document.getElementById(x).textContent=done);
+document.getElementById('tName').textContent=db.tournament.name;document.getElementById('tMeta').textContent=(db.tournament.date||'')+' • '+(db.tournament.venue||'');
+renderTeams();renderPlayers();renderFixture();renderPoints();renderAdmin();renderLiveSelect();renderStats();renderHome();
+}
+function renderHome(){let el=document.getElementById('homeLatest');el.innerHTML=db.matches.length?db.matches.slice(-5).reverse().map(m=>`<div class="card"><b>${teamName(m.a)} ${m.sa} : ${m.sb} ${teamName(m.b)}</b><div class="small">${m.round} • ${m.date||''} ${m.time||''} • ${m.status}</div></div>`).join(''):'<p class="small">अभी कोई match नहीं है। Admin से tournament, teams और fixture जोड़ें।</p>'}
+function renderTeams(){document.getElementById('teamCards').innerHTML=db.teams.map(t=>`<div class="card"><div class="teamline"><div class="teamlogo">${t.name[0]||'T'}</div><div><h3>${t.name}</h3><div class="small">${t.district||''} • Captain: ${t.captain||'—'}</div></div></div><p>${db.players.filter(p=>p.team===t.id).length} Players</p><button onclick="viewTeam('${t.id}')">Squad देखें</button></div>`).join('')||'<div class="card">अभी कोई team registered नहीं है।</div>'}
+function renderPlayers(){let f=document.getElementById('playerFilter');let old=f.value;f.innerHTML='<option value="">All Teams</option>'+db.teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');f.value=old;let ps=db.players.filter(p=>!f.value||p.team===f.value);document.getElementById('playerBody').innerHTML=ps.map(p=>`<tr><td><b>${p.name}</b></td><td>${teamName(p.team)}</td><td>#${p.jersey}</td><td>${p.position}</td><td>${p.matches}</td><td>${p.raid}</td><td>${p.tackle}</td><td><b>${p.raid+p.tackle+p.bonus}</b></td></tr>`).join('')||'<tr><td colspan="8">कोई player नहीं।</td></tr>'}
+function renderFixture(){document.getElementById('fixtureList').innerHTML=db.matches.map((m,i)=>`<div class="card"><div class="row"><span class="badge">${m.round}</span><span class="${m.status==='Live'?'badge live':'badge'}">${m.status}</span></div><div class="matchbox"><div><h3>${teamName(m.a)}</h3></div><div><div class="score">${m.sa} : ${m.sb}</div><div class="small">${m.date||''} • ${m.time||''} • ${m.ground||''}</div><button class="primary" onclick="openMatch('${m.id}')">Scorecard</button></div><div><h3>${teamName(m.b)}</h3></div></div></div>`).join('')||'<div class="card">कोई fixture नहीं है।</div>'}
+function renderPoints(){let arr=db.teams.map(t=>{let p=0,w=0,l=0,played=0;db.matches.filter(m=>m.status==='Completed').forEach(m=>{if(m.a===t.id||m.b===t.id){played++;let mine=m.a===t.id?m.sa:m.sb,opp=m.a===t.id?m.sb:m.sa;if(mine>opp){w++;p+=2}else if(mine<opp)l++;}});return{t,played,w,l,p}}).sort((a,b)=>b.p-a.p);document.getElementById('pointsBody').innerHTML=arr.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x.t.name}</b></td><td>${x.played}</td><td>${x.w}</td><td>${x.l}</td><td><b>${x.p}</b></td></tr>`).join('')}
+function renderAdmin(){document.getElementById('admName').value=db.tournament.name;document.getElementById('admDate').value=db.tournament.date;document.getElementById('admVenue').value=db.tournament.venue;let opts=db.teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');['playerTeam','matchA','matchB'].forEach(x=>{let e=document.getElementById(x),v=e.value;e.innerHTML=opts;e.value=v});document.getElementById('adminTeams').innerHTML=db.teams.map(t=>`<p>• <b>${t.name}</b> — ${db.players.filter(p=>p.team===t.id).length} players <button onclick="deleteTeam('${t.id}')">Delete</button></p>`).join('')}
+function renderLiveSelect(){let e=document.getElementById('liveSelect'),v=e.value;e.innerHTML=db.matches.map((m,i)=>`<option value="${m.id}">${i+1}. ${teamName(m.a)} vs ${teamName(m.b)} (${m.status})</option>`).join('');if(v&&db.matches.some(m=>m.id===v))e.value=v;else if(db.matches[0])e.value=db.matches[0].id;loadMatch()}
+function renderStats(){let ps=[...db.players].sort((a,b)=>(b.raid+b.tackle+b.bonus)-(a.raid+a.tackle+a.bonus));let r=[...db.players].sort((a,b)=>b.raid-a.raid)[0],d=[...db.players].sort((a,b)=>b.tackle-a.tackle)[0],t=ps[0];document.getElementById('topRaid').textContent=r?`${r.name} (${r.raid})`:'—';document.getElementById('topDef').textContent=d?`${d.name} (${d.tackle})`:'—';document.getElementById('topTotal').textContent=t?`${t.name} (${t.raid+t.tackle+t.bonus})`:'—';document.getElementById('leaderBody').innerHTML=ps.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${teamName(p.team)}</td><td>${p.raid}</td><td>${p.tackle}</td><td><b>${p.raid+p.tackle+p.bonus}</b></td></tr>`).join('')}
+function saveTournament(){db.tournament={name:document.getElementById('admName').value||'Kabaddi Tournament',date:document.getElementById('admDate').value,venue:document.getElementById('admVenue').value};save();alert('Tournament saved')}
+function addTeam(){let n=document.getElementById('teamName').value.trim();if(!n)return alert('Team name डालें');db.teams.push({id:id('t'),name:n,district:document.getElementById('teamDistrict').value,captain:document.getElementById('teamCaptain').value});document.getElementById('teamName').value='';save()}
+function deleteTeam(tid){if(db.players.some(p=>p.team===tid)||db.matches.some(m=>m.a===tid||m.b===tid))return alert('इस team के players/matches जुड़े हैं');db.teams=db.teams.filter(t=>t.id!==tid);save()}
+function addPlayer(){let team=document.getElementById('playerTeam').value,n=document.getElementById('playerName').value.trim();if(!team||!n)return alert('Team और player name चुनें');db.players.push({id:id('p'),team,name:n,jersey:document.getElementById('jersey').value,position:document.getElementById('position').value,matches:0,raid:0,tackle:0,bonus:0});document.getElementById('playerName').value='';save()}
+function addMatch(){let a=document.getElementById('matchA').value,b=document.getElementById('matchB').value;if(!a||!b||a===b)return alert('दो अलग teams चुनें');db.matches.push({id:id('m'),round:document.getElementById('round').value,a,b,sa:0,sb:0,date:document.getElementById('matchDate').value,time:document.getElementById('matchTime').value,ground:document.getElementById('matchGround').value,status:'Upcoming',events:[],inA:7,inB:7});save()}
+function openMatch(mid){show('live');document.getElementById('liveSelect').value=mid;loadMatch()}
+function dots(n){return '<span class="in">'+('● '.repeat(n))+'</span><span class="out">'+('● '.repeat(7-n))+'</span>'}
+function loadMatch(){let mid=document.getElementById('liveSelect').value,m=db.matches.find(x=>x.id===mid),el=document.getElementById('liveArea');if(!m){el.innerHTML='<div class="card">पहले fixture में match बनाएं।</div>';return}
+el.innerHTML=`<div class="card"><div class="row"><span class="badge">${m.round}</span><span class="badge ${m.status==='Live'?'live':''}">${m.status}</span></div><div class="matchbox"><div><h2>${teamName(m.a)}</h2><div class="dots">${dots(m.inA)}</div><b>${m.inA} Players In</b></div><div><div class="score">${m.sa} : ${m.sb}</div><div class="small">${m.date||''} ${m.time||''} • ${m.ground||''}</div><br><button class="primary" onclick="setStatus('${m.id}','Live')">▶ Start Live</button> <button onclick="setStatus('${m.id}','Completed')">✓ Finish</button></div><div><h2>${teamName(m.b)}</h2><div class="dots">${dots(m.inB)}</div><b>${m.inB} Players In</b></div></div></div>
+<div class="card"><h3>Scoring Events</h3><div class="notice">जिस team ने event हासिल किया उसे चुनें। Touch/Tackle पर संबंधित team में एक revival और opponent में एक out automatic होगा। Bonus पर revival नहीं। All-Out पर +2 automatic.</div><br><div class="eventgrid">
+<button onclick="eventScore('${m.id}','A','touch')">A Touch +1</button><button onclick="eventScore('${m.id}','B','touch')">B Touch +1</button>
+<button onclick="eventScore('${m.id}','A','bonus')">A Bonus +1</button><button onclick="eventScore('${m.id}','B','bonus')">B Bonus +1</button>
+<button onclick="eventScore('${m.id}','A','tackle')">A Tackle +1</button><button onclick="eventScore('${m.id}','B','tackle')">B Tackle +1</button>
+<button onclick="eventScore('${m.id}','A','super')">A Super Tackle +2</button><button onclick="eventScore('${m.id}','B','super')">B Super Tackle +2</button>
+<button onclick="eventScore('${m.id}','A','empty')">A Empty Raid</button><button onclick="eventScore('${m.id}','B','empty')">B Empty Raid</button>
+<button onclick="eventScore('${m.id}','A','superraid')">A Super Raid</button><button onclick="eventScore('${m.id}','B','superraid')">B Super Raid</button>
+</div><br><button class="dark" onclick="manualRevive('${m.id}','A')">A Revival +1</button> <button class="dark" onclick="manualRevive('${m.id}','B')">B Revival +1</button></div>
+<div class="card"><h3>Event History</h3>${m.events.length?m.events.slice().reverse().map(e=>`<div class="small">• ${e}</div>`).join(''):'<span class="small">No events yet.</span>'}</div>`}
+function getTeamPlayers(tid){return db.players.filter(p=>p.team===tid)}
+function updatePlayerStats(tid,type,count=1){let ps=getTeamPlayers(tid);if(!ps.length)return;let p=ps[0];if(type==='raid')p.raid+=count;if(type==='tackle')p.tackle+=count;if(type==='bonus')p.bonus+=count}
+function eventScore(mid,side,type){let m=db.matches.find(x=>x.id===mid);if(!m)return;let team=side==='A'?m.a:m.b,opp=side==='A'?m.b:m.a;if(type==='touch'){if(side==='A')m.sa++;else m.sb++;updatePlayerStats(team,'raid');if(side==='A'){m.inB=Math.max(0,m.inB-1);m.inA=Math.min(7,m.inA+1)}else{m.inA=Math.max(0,m.inA-1);m.inB=Math.min(7,m.inB+1)}m.events.push(`${teamName(team)} Touch +1 • Opponent OUT • 1 Revival`)}
+else if(type==='bonus'){if(side==='A')m.sa++;else m.sb++;updatePlayerStats(team,'bonus');m.events.push(`${teamName(team)} Bonus +1 • No Revival`)}
+else if(type==='tackle'||type==='super'){let pts=type==='super'?2:1;if(side==='A')m.sa+=pts;else m.sb+=pts;updatePlayerStats(team,'tackle');if(side==='A'){m.inA=Math.min(7,m.inA+1);m.inB=Math.max(0,m.inB-1)}else{m.inB=Math.min(7,m.inB+1);m.inA=Math.max(0,m.inA-1)}m.events.push(`${teamName(team)} ${type==='super'?'Super Tackle +2':'Tackle +1'} • Opponent OUT • 1 Revival`)}
+else if(type==='superraid'){if(side==='A')m.sa+=3;else m.sb+=3;updatePlayerStats(team,'raid',3);m.events.push(`${teamName(team)} Super Raid +3`)}
+else if(type==='empty'){m.events.push(`${teamName(team)} Empty Raid`)}
+m.status='Live';if(m.inA===0){if(side==='A'){m.sb+=2;m.events.push(`${teamName(m.a)} All-Out • ${teamName(m.b)} +2`)}else{m.sa+=2;m.events.push(`${teamName(m.b)} All-Out • ${teamName(m.a)} +2`)}m.inA=7;m.inB=7}if(m.inB===0){if(side==='B'){m.sa+=2;m.events.push(`${teamName(m.b)} All-Out • ${teamName(m.a)} +2`)}else{m.sb+=2;m.events.push(`${teamName(m.a)} All-Out • ${teamName(m.b)} +2`)}m.inA=7;m.inB=7}save();document.getElementById('liveSelect').value=mid;loadMatch()}
+function manualRevive(mid,side){let m=db.matches.find(x=>x.id===mid);if(side==='A')m.inA=Math.min(7,m.inA+1);else m.inB=Math.min(7,m.inB+1);m.events.push(`${teamName(side==='A'?m.a:m.b)} Revival`);save();document.getElementById('liveSelect').value=mid;loadMatch()}
+function setStatus(mid,s){let m=db.matches.find(x=>x.id===mid);m.status=s;save();document.getElementById('liveSelect').value=mid;loadMatch()}
+function resetData(){if(confirm('Demo data reset करें?')){localStorage.removeItem(KEY);location.reload()}}
+function viewTeam(tid){show('players');document.getElementById('playerFilter').value=tid;renderPlayers()}
+renderAll();
+</script>
+</body></html>
